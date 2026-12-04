@@ -24,10 +24,7 @@ npm install
 ```bash
 node index.js
 ```
-This makes 100 backdated commits (random dates within the past year) in this clone only. Nothing is pushed.
-
-4. **Review and push**
-Check the result with `git log`, point `origin` at a repository you own, then push it yourself.
+This makes 100 backdated commits (random dates within the past year) in this clone and pushes them to its `origin`, so point `origin` at a repository you own first.
 
 ## Room for Improvement
 

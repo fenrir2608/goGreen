@@ -24,15 +24,12 @@ const markCommit = (x, y) => {
 
   jsonfile.writeFile(path, data, (err) => {
     if (err) throw err;
-    git.add([path]).commit(date, { "--date": date });
+    git.add([path]).commit(date, { "--date": date }).push();
   });
 };
 
 const makeCommits = (n) => {
-  if (n === 0) {
-    console.log("Done. Review with `git log`, then push yourself if you mean to.");
-    return;
-  }
+  if (n === 0) return git.push();
   // 52 weeks (0..51) + 0..6 days keeps every date within the past year.
   const x = random.int(0, 51);
   const y = random.int(0, 6);
