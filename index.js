@@ -2,8 +2,13 @@ import jsonfile from "jsonfile";
 import moment from "moment";
 import simpleGit from "simple-git";
 import random from "random";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
 
-const path = "./data.json";
+// Always operate on the repo this script lives in, never on the caller's cwd.
+const repoDir = dirname(fileURLToPath(import.meta.url));
+const path = join(repoDir, "data.json");
+const git = simpleGit(repoDir);
 
 const markCommit = (x, y) => {
   const date = moment()
@@ -17,14 +22,16 @@ const markCommit = (x, y) => {
     date: date,
   };
 
-  jsonfile.writeFile(path, data, () => {
-    simpleGit().add([path]).commit(date, { "--date": date }).push();
+  jsonfile.writeFile(path, data, (err) => {
+    if (err) throw err;
+    git.add([path]).commit(date, { "--date": date }).push();
   });
 };
 
 const makeCommits = (n) => {
-  if(n===0) return simpleGit().push();
-  const x = random.int(0, 54);
+  if (n === 0) return git.push();
+  // 52 weeks (0..51) + 0..6 days keeps every date within the past year.
+  const x = random.int(0, 51);
   const y = random.int(0, 6);
   const date = moment().subtract(1, "y").add(1, "d").add(x, "w").add(y, "d").format();
 
@@ -32,8 +39,12 @@ const makeCommits = (n) => {
     date: date,
   };
   console.log(date);
-  jsonfile.writeFile(path, data, () => {
-    simpleGit().add([path]).commit(date, { "--date": date },makeCommits.bind(this,--n));
+  jsonfile.writeFile(path, data, (err) => {
+    if (err) throw err;
+    git.add([path]).commit(date, { "--date": date }, (err) => {
+      if (err) throw err;
+      makeCommits(n - 1);
+    });
   });
 };
 
